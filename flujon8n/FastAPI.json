@@ -1,0 +1,135 @@
+{
+  "name": "FastAPI",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-order",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -336,
+        32
+      ],
+      "id": "9d80ae73-6aee-4833-afe5-1bc90ed7d67d",
+      "name": "Webhook",
+      "webhookId": "4c97835b-0ae2-40b3-b742-294e27a719c7"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/orders",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"customer_name\": \"{{ $json.body.customer_name }}\",\n  \"total\": {{ $json.body.total }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -128,
+        32
+      ],
+      "id": "0b1e474a-4977-424b-b127-7e848b2f0fdb",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "68f4f7b5-58d2-47a7-a57c-1e0109788016",
+              "leftValue": "={{$json[\"priority\"]}}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        80,
+        32
+      ],
+      "id": "9f53f8cf-e07e-41fe-9c63-b1279332be09",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"alert\": \"🚨 Pedido importante recibido\",\n  \"cliente\": \"{{ $('Webhook').item.json.body.customer_name }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        -64
+      ],
+      "id": "80130960-3901-4d72-880b-796f8e68d540",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b285addb-b40d-4b11-b30b-8534d8dc2773",
+  "meta": {
+    "instanceId": "d777d6dec50dd6f27d6b39430a79ab6b2f1b9b838bae2216a49d171c9e6c8cd0"
+  },
+  "id": "R1iBM7RXIHDaQ5X1",
+  "tags": []
+}
